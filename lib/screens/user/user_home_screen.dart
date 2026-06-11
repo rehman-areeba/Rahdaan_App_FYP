@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../services/provider_service.dart';
+import '../../services/recommendation_service.dart';
 import '../../models/provider_model.dart';
 import '../../widgets/search_bar.dart';
+import '../../widgets/recommendation_widget.dart';
 
 import 'categories_screen.dart';
 import 'inbox_screen.dart';
@@ -21,21 +23,28 @@ class UserHomeScreen extends StatefulWidget {
 class _UserHomeScreenState extends State<UserHomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   final ProviderService _service = ProviderService();
+  final RecommendationService _recService = RecommendationService();
 
   List<ProviderModel> providers = [];
+  List<ProviderModel> recommended = [];
   bool isLoading = false;
 
   @override
   void initState() {
     super.initState();
     loadAll();
+    loadRecommendations();
   }
 
   void loadAll() async {
     final data = await _service.loadAllProviders();
-    setState(() {
-      providers = data;
-    });
+    setState(() => providers = data);
+  }
+
+  void loadRecommendations() async {
+    // Default to top-rated across all categories on home screen
+    final data = await _recService.getRecommendations('Wedding Wear');
+    setState(() => recommended = data);
   }
 
   void onSearch(String query) async {
@@ -261,6 +270,11 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
 
         const SizedBox(height: 20),
 
+        // ⭐ RECOMMENDATIONS
+        RecommendationWidget(providers: recommended),
+
+        const SizedBox(height: 20),
+
         const Text(
           "Categories",
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -293,7 +307,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
     );
   }
 
-  // ✅ CATEGORY CARD (FINAL FIXED UI)
+  // ✅ CATEGORY CARD
   Widget category(String title, String imgPath) {
     final primary = Theme.of(context).colorScheme.primary;
 
@@ -314,7 +328,6 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
 
-            // 🔥 ICON CONTAINER (YOUR PROVIDED FIX)
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
