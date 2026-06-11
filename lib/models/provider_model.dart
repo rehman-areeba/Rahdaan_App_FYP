@@ -1,6 +1,7 @@
 class ProviderModel {
   final String id;
   final String fullName;
+  final String gender;
   final String city;
   final String area;
   final String serviceCategory;
@@ -11,6 +12,7 @@ class ProviderModel {
   const ProviderModel({
     required this.id,
     required this.fullName,
+    required this.gender,
     required this.city,
     required this.area,
     required this.serviceCategory,
@@ -25,12 +27,13 @@ class ProviderModel {
     return ProviderModel(
       id: json['id']?.toString() ?? '',
       fullName: json['fullName'] ?? '',
+      gender: json['gender'] ?? '',
       city: json['city'] ?? '',
       area: json['location'] ?? '',
       serviceCategory: json['serviceCategory'] ?? '',
       subCategory: json['subCategory'] ?? '',
       ratingAverage: (json['ratingAverage'] ?? 0).toDouble(),
-      priceRange: json['priceRange'] ?? 'Rs 0',
+      priceRange: json['priceRange'] ?? 'Rs. 0',
     );
   }
 }
