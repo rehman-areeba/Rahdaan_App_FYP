@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+/// RaahdanBottomNavBar Widget - Reserved for Future Use
+/// Reusable bottom navigation bar component (currently screens use inline BottomNavigationBar)
 class RaahdanBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;

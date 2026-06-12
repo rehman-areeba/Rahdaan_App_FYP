@@ -36,14 +36,22 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
     loadRecommendations();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   void loadAll() async {
     final data = await _service.loadAllProviders();
+    if (!mounted) return;
     setState(() => providers = data);
   }
 
   void loadRecommendations() async {
-    // Default to top-rated across all categories on home screen
-    final data = await _recService.getRecommendations('Wedding Wear');
+    // Get top-rated providers across all categories
+    final data = await _recService.getTopRated(limit: 10);
+    if (!mounted) return;
     setState(() => recommended = data);
   }
 
@@ -53,9 +61,13 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
       return;
     }
 
+    if (!mounted) return;
+
     setState(() => isLoading = true);
 
     final data = await _service.search(query);
+
+    if (!mounted) return;
 
     setState(() {
       providers = data;
@@ -66,6 +78,21 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return Scaffold(
+        body: const Center(child: Text("Please log in")),
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: 0,
+          items: const [
+            BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+            BottomNavigationBarItem(icon: Icon(Icons.grid_view), label: "Categories"),
+            BottomNavigationBarItem(icon: Icon(Icons.chat), label: "Inbox"),
+            BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
+          ],
+        ),
+      );
+    }
+
     final isSearching = _searchController.text.isNotEmpty;
 
     final primary = Theme.of(context).colorScheme.primary;

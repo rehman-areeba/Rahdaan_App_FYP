@@ -104,13 +104,13 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
 
                 const SizedBox(height: 20),
 
-                // 📊 QUICK STATS (STATIC FOR NOW)
+                // 📊 QUICK STATS (PLACEHOLDER - REAL DATA COMING SOON)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: const [
-                    StatItem(title: "Orders", value: "12"),
-                    StatItem(title: "Pending", value: "5"),
-                    StatItem(title: "Earnings", value: "Rs 25k"),
+                    StatItem(title: "Orders", value: "--"),
+                    StatItem(title: "Pending", value: "--"),
+                    StatItem(title: "Earnings", value: "--"),
                   ],
                 ),
               ],

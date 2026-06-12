@@ -13,6 +13,13 @@ class ProviderProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
 
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text("My Profile")),
+        body: const Center(child: Text("Please log in to view profile")),
+      );
+    }
+
     final primary = Theme.of(context).colorScheme.primary;
     final gold = Theme.of(context).colorScheme.secondary;
 
@@ -24,7 +31,7 @@ class ProviderProfileScreen extends StatelessWidget {
       body: StreamBuilder<DocumentSnapshot>(
         stream: FirebaseFirestore.instance
             .collection('providers')
-            .doc(user!.uid)
+            .doc(user.uid)
             .snapshots(),
         builder: (context, snapshot) {
           

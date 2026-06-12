@@ -7,7 +7,10 @@ class ChatService {
 
   // 🔥 CREATE OR GET CHAT
   Future<String> createOrGetChat(String providerId) async {
-    final userId = _auth.currentUser!.uid;
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    final userId = user.uid;
 
     final query = await _firestore
         .collection('chats')
@@ -25,6 +28,8 @@ class ChatService {
     final doc = await _firestore.collection('chats').add({
       "participants": [userId, providerId],
       "createdAt": FieldValue.serverTimestamp(),
+      "lastMessage": "",
+      "lastMessageTime": FieldValue.serverTimestamp(),
     });
 
     return doc.id;
@@ -32,7 +37,8 @@ class ChatService {
 
   // 🔥 SEND MESSAGE
   Future<void> sendMessage(String chatId, String text) async {
-    final user = _auth.currentUser!;
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
 
     await _firestore
         .collection('chats')
@@ -42,6 +48,11 @@ class ChatService {
       "senderId": user.uid,
       "text": text,
       "createdAt": FieldValue.serverTimestamp(),
+    });
+
+    await _firestore.collection('chats').doc(chatId).update({
+      "lastMessage": text,
+      "lastMessageTime": FieldValue.serverTimestamp(),
     });
   }
 }

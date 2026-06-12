@@ -9,7 +9,15 @@ class ProviderChatList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final providerId = FirebaseAuth.instance.currentUser!.uid;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text("Chats")),
+        body: const Center(child: Text("Please log in to view chats")),
+      );
+    }
+
+    final providerId = user.uid;
 
     final primary = Theme.of(context).colorScheme.primary;
     final gold = Theme.of(context).colorScheme.secondary;
@@ -23,7 +31,6 @@ class ProviderChatList extends StatelessWidget {
         stream: FirebaseFirestore.instance
             .collection('chats')
             .where('participants', arrayContains: providerId)
-            .orderBy('lastMessageTime', descending: true)
             .snapshots(),
 
         builder: (context, snapshot) {

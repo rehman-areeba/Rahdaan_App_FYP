@@ -39,6 +39,8 @@ class _OrderScreenState extends State<OrderScreen> {
 
     if (!_formKey.currentState!.validate()) return;
 
+    if (!mounted) return;
+
     setState(() => isLoading = true);
 
     try {
@@ -66,6 +68,8 @@ class _OrderScreenState extends State<OrderScreen> {
         "createdAt": FieldValue.serverTimestamp(),
       });
 
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Order Placed Successfully")),
       );
@@ -74,10 +78,13 @@ class _OrderScreenState extends State<OrderScreen> {
 
     } 
     catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Error: $e")),
       );
     }
+
+    if (!mounted) return;
 
     setState(() => isLoading = false);
   }

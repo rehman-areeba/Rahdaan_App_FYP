@@ -79,7 +79,7 @@ class MyOrdersScreen extends StatelessWidget {
                           ),
                           Text(data['category'] ?? ""),
                           Text(
-                            "Status: ${data['status'] ?? "pending"}",
+                            "Status: ${data['orderStatus'] ?? "pending"}",
                             style: const TextStyle(color: Colors.grey),
                           ),
                         ],

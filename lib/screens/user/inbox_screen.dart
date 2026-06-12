@@ -9,7 +9,15 @@ class InboxScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userId = FirebaseAuth.instance.currentUser!.uid;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text("Inbox")),
+        body: const Center(child: Text("Please log in to view messages")),
+      );
+    }
+
+    final userId = user.uid;
 
     return Scaffold(
       appBar: AppBar(title: const Text("Inbox")),

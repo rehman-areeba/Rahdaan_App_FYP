@@ -27,18 +27,32 @@ class _ChangePasswordScreenState
 
   bool isLoading = false;
 
+  @override
+  void dispose() {
+    currentPasswordController.dispose();
+    newPasswordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
+
   Future<void> changePassword() async {
 
     if (!_formKey.currentState!.validate()) return;
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.email == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("User not logged in")),
+      );
+      return;
+    }
 
     try {
 
       setState(() => isLoading = true);
 
-      final user = FirebaseAuth.instance.currentUser;
-
       final credential = EmailAuthProvider.credential(
-        email: user!.email!,
+        email: user.email!,
         password: currentPasswordController.text.trim(),
       );
 
@@ -51,6 +65,8 @@ class _ChangePasswordScreenState
       await user.updatePassword(
         newPasswordController.text.trim(),
       );
+
+      if (!mounted) return;
 
       setState(() => isLoading = false);
 
@@ -65,6 +81,8 @@ class _ChangePasswordScreenState
       Navigator.pop(context);
 
     } on FirebaseAuthException catch (e) {
+
+      if (!mounted) return;
 
       setState(() => isLoading = false);
 

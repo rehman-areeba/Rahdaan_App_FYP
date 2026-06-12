@@ -56,17 +56,17 @@ class _SignupScreenState extends State<SignupScreen> {
         context,
         RoleSelectionScreen.routeName,
       );
-
     } on FirebaseAuthException catch (e) {
-
-      setState(() {
-        _error = e.message;
-      });
-
-    } finally {
-
       if (mounted) {
         setState(() {
+          _error = e.message;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'An unexpected error occurred';
           _loading = false;
         });
       }

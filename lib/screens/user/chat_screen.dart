@@ -33,11 +33,13 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> initChat() async {
     try {
       final id = await _chatService.createOrGetChat(widget.providerId);
+      if (!mounted) return;
       setState(() {
         chatId = id;
         isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => isLoading = false);
       debugPrint("Chat init error: $e");
     }
@@ -45,7 +47,15 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final userId = FirebaseAuth.instance.currentUser!.uid;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.providerName)),
+        body: const Center(child: Text("Please log in to chat")),
+      );
+    }
+
+    final userId = user.uid;
     final primary = Theme.of(context).colorScheme.primary;
 
     return Scaffold(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+/// CategoryCard Widget - Reserved for Future Use
+/// Currently unused but designed for reusable category display components
 class CategoryCard extends StatelessWidget {
   final IconData icon;
   final String label;

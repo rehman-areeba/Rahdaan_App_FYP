@@ -12,6 +12,13 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
 
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text("Profile")),
+        body: const Center(child: Text("Please log in to view profile")),
+      );
+    }
+
     final primary = Theme.of(context).colorScheme.primary;
     final gold = Theme.of(context).colorScheme.secondary;
 
@@ -126,14 +133,16 @@ class ProfileScreen extends StatelessWidget {
           // 🔥 ORDERS LIST
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('orders')
-                  .where(
-                    'userId',
-                    isEqualTo: FirebaseAuth.instance.currentUser!.uid,
-                  )
-                  .orderBy('createdAt', descending: true)
-                  .snapshots(),
+              stream: user.uid.isEmpty
+                  ? const Stream.empty()
+                  : FirebaseFirestore.instance
+                      .collection('orders')
+                      .where(
+                        'userId',
+                        isEqualTo: user.uid,
+                      )
+                      .orderBy('createdAt', descending: true)
+                      .snapshots(),
 
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {

@@ -25,191 +25,117 @@ class ProviderOrdersScreen extends StatelessWidget {
         title: const Text("My Orders"),
       ),
 
-      body: StreamBuilder<DocumentSnapshot>(
+      body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
-            .collection('providers')
-            .doc(user.uid)
+            .collection('orders')
+            .where('providerId', isEqualTo: user.uid)
+            .orderBy('createdAt', descending: true)
             .snapshots(),
 
-        builder: (context, providerSnapshot) {
-
-          if (providerSnapshot.hasError) {
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
             return const Center(
-              child: Text("Error loading provider data"),
+              child: Text("Error loading orders"),
             );
           }
 
-          if (providerSnapshot.connectionState ==
-              ConnectionState.waiting) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
               child: CircularProgressIndicator(),
             );
           }
 
-          if (!providerSnapshot.hasData ||
-              !providerSnapshot.data!.exists) {
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return const Center(
-              child: Text("Provider profile not found"),
+              child: Text("No Orders Yet"),
             );
           }
 
-          final providerData =
-              providerSnapshot.data!.data()
-                  as Map<String, dynamic>?;
+          final orders = snapshot.data!.docs;
 
-          if (providerData == null) {
-            return const Center(
-              child: Text("No provider data found"),
-            );
-          }
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: orders.length,
 
-          final providerName =
-              (providerData['name'] ?? "").toString().trim();
+            itemBuilder: (context, index) {
+              final order = orders[index];
 
-          if (providerName.isEmpty) {
-            return const Center(
-              child: Text("Invalid provider name"),
-            );
-          }
+              final data = order.data() as Map<String, dynamic>;
 
-          // 🔥 ORDERS STREAM
-          return StreamBuilder<QuerySnapshot>(
-            stream: FirebaseFirestore.instance
-                .collection('orders')
-                .where(
-                  'providerName',
-                  isEqualTo: providerName,
-                )
-                .orderBy(
-                  'createdAt',
-                  descending: true,
-                )
-                .snapshots(),
+              final customerName = data['name'] ?? "Customer";
 
-            builder: (context, orderSnapshot) {
+              final category = data['category'] ?? "";
 
-              if (orderSnapshot.hasError) {
-                return const Center(
-                  child: Text(
-                    "Error loading orders (Index required in Firestore)",
-                  ),
-                );
-              }
+              final address = data['address'] ?? "";
 
-              if (orderSnapshot.connectionState ==
-                  ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
-              }
+              final phone = data['phone'] ?? "";
 
-              if (!orderSnapshot.hasData ||
-                  orderSnapshot.data!.docs.isEmpty) {
-                return const Center(
-                  child: Text("No Orders Yet"),
-                );
-              }
+              final paymentMethod = data['paymentMethod'] ?? "Cash";
 
-              final orders = orderSnapshot.data!.docs;
+              final orderStatus = data['orderStatus'] ?? "pending";
 
-              return ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: orders.length,
+              final paymentStatus = data['paymentStatus'] ?? "pending";
 
-                itemBuilder: (context, index) {
+              return Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(14),
 
-                  final order = orders[index];
-
-                  final data =
-                      order.data()
-                          as Map<String, dynamic>;
-
-                  final customerName =
-                      data['name'] ?? "Customer";
-
-                  final category =
-                      data['category'] ?? "";
-
-                  final address =
-                      data['address'] ?? "";
-
-                  final phone =
-                      data['phone'] ?? "";
-
-                  final paymentMethod =
-                      data['paymentMethod'] ?? "Cash";
-
-                  final orderStatus =
-                      data['orderStatus'] ?? "pending";
-
-                  final paymentStatus =
-                      data['paymentStatus'] ?? "pending";
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 14),
-                    padding: const EdgeInsets.all(14),
-
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
                     ),
+                  ],
+                ),
 
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
                       children: [
-
-                        Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
-
-                          children: [
-
-                            Text(
-                              category,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-
-                            statusChip(orderStatus, primary),
-                          ],
+                        Text(
+                          category,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
 
-                        const SizedBox(height: 10),
-
-                        Text("Customer: $customerName"),
-                        Text("Phone: $phone"),
-                        Text("Address: $address"),
-
-                        const SizedBox(height: 10),
-
-                        Row(
-                          children: [
-                            Text("Payment: $paymentMethod"),
-                            const SizedBox(width: 10),
-                            statusChip(paymentStatus, gold),
-                          ],
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        buildActions(
-                          order.id,
-                          orderStatus,
-                          context,
-                        ),
+                        statusChip(orderStatus, primary),
                       ],
                     ),
-                  );
-                },
+
+                    const SizedBox(height: 10),
+
+                    Text("Customer: $customerName"),
+                    Text("Phone: $phone"),
+                    Text("Address: $address"),
+
+                    const SizedBox(height: 10),
+
+                    Row(
+                      children: [
+                        Text("Payment: $paymentMethod"),
+                        const SizedBox(width: 10),
+                        statusChip(paymentStatus, gold),
+                      ],
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    buildActions(
+                      order.id,
+                      orderStatus,
+                      context,
+                    ),
+                  ],
+                ),
               );
             },
           );

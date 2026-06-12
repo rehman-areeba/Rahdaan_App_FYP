@@ -17,8 +17,6 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   bool isUploading = false;
 
-  final userId = FirebaseAuth.instance.currentUser!.uid;
-
   // 🔥 CLOUDINARY DETAILS
   
   final String cloudName = "dkx9nytka";
@@ -27,9 +25,14 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   // 🔥 PICK & UPLOAD IMAGE
   Future<void> pickAndUpload() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
     final picked = await picker.pickImage(source: ImageSource.gallery);
 
     if (picked == null) return;
+
+    if (!mounted) return;
 
     setState(() {
       isUploading = true;
@@ -64,7 +67,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         // 🔥 SAVE URL IN FIRESTORE
         await FirebaseFirestore.instance
             .collection('providers')
-            .doc(userId)
+            .doc(user.uid)
             .collection('portfolio')
             .add({
               "imageUrl": imageUrl,
@@ -86,6 +89,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       ).showSnackBar(SnackBar(content: Text("Error: $e")));
     }
 
+    if (!mounted) return;
+
     setState(() {
       isUploading = false;
     });
@@ -93,12 +98,17 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   // 🔥 DELETE IMAGE
   Future<void> deleteImage(String docId) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
     await FirebaseFirestore.instance
         .collection('providers')
-        .doc(userId)
+        .doc(user.uid)
         .collection('portfolio')
         .doc(docId)
         .delete();
+
+    if (!mounted) return;
 
     ScaffoldMessenger.of(
       context,
@@ -107,6 +117,15 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text("My Portfolio")),
+        body: const Center(child: Text("Please log in")),
+      );
+    }
+
+    final userId = user.uid;
     final primary = Theme.of(context).colorScheme.primary;
 
     final gold = Theme.of(context).colorScheme.secondary;
